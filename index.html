@@ -223,7 +223,9 @@ dialog[open] { animation: dlg .4s var(--ease); }
 
 .scene {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 14px;
-  padding: calc(var(--safe-t) + 44px) 20px calc(var(--safe-b) + 62px);
+  zoom: var(--z, 1);
+  /* padding is written in screen px, so divide by the zoom to keep clear of the toolbar and the progress pill */
+  padding: calc((var(--safe-t) + 44px) / var(--z, 1)) 20px calc((var(--safe-b) + 62px) / var(--z, 1));
   text-align: center; overflow-x: hidden; overflow-y: auto; scrollbar-width: none;
   opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(16px) scale(.985); filter: blur(6px);
   transition: opacity .55s var(--ease), transform .7s var(--ease), filter .55s var(--ease), visibility 0s .6s;
@@ -487,14 +489,68 @@ body[data-scene="finale"] .city-layer { opacity: 1; }
 @media (min-width: 900px) {
   .paper { font-size: 16.5px; }
 }
-/* tablets and desktops: the same column, drawn larger so it does not feel lost on a wide screen */
+/* tablets (portrait): the same column, drawn 20% larger by js/fit.js (--z) */
 @media (min-width: 700px) and (min-height: 820px) {
-  .scene { zoom: 1.2; }
   .gift.reading .paper { max-height: min(31dvh, 330px); }
 }
 @media (max-height: 780px) {
   .gift.reading .paper { max-height: 34dvh; }
 }
+
+
+/* ======================================================================
+   Wide windows: laptops, desktops, iPad landscape (html.desk, set by js/fit.js).
+   The whole page is scaled by --z from the window height, so these sizes are in design px.
+   ====================================================================== */
+html.desk .scene { gap: 14px; }
+html.desk .h2 br { display: none; }
+
+/* 4. photo calendar: a landscape pad so photos get big */
+html.desk .pad { width: 560px; aspect-ratio: 560 / 430; margin: 6px 0 14px; }
+html.desk .sheet { padding: 32px 18px 14px; border-radius: 14px; }
+html.desk .sh-head { font-size: 12px; margin: -14px 2px 10px; }
+html.desk .rail { padding: 0 24px; }
+html.desk .cap { font-size: 25px; margin: 10px 0 2px; }
+html.desk .next-page strong { font-size: 104px; }
+html.desk .next-page .script { font-size: 26px; }
+html.desk .next-page p { font-size: 15px; max-width: 26ch; }
+html.desk .hint { font-size: 13px; }
+html.desk .hint span { display: none; }
+
+/* photo viewer: big picture, thumbnails down the left side */
+html.desk dialog.lb[open] { padding: 52px 120px 16px; gap: 16px; }
+html.desk .lb-close { top: 14px; right: 18px; }
+html.desk .lb-count { font-size: 14px; }
+html.desk .lb-stage { gap: 16px; }
+html.desk .lb-nav { width: 56px; height: 56px; font-size: 30px; padding-bottom: 4px; }
+html.desk .polaroid { width: min(100% - 160px, 1100px, calc((100dvh - 250px) * 1.333)); padding: 14px 14px 10px; border-radius: 8px; }
+html.desk .polaroid figcaption { min-height: 54px; font-size: 30px; padding-top: 10px; }
+html.desk .polaroid figcaption input { font-size: 30px; }
+html.desk .lb-thumbs { position: absolute; left: 30px; top: 50%; transform: translateY(-50%); flex-direction: column; gap: 10px; padding: 6px; max-height: calc(100dvh - 120px); overflow-x: hidden; overflow-y: auto; }
+html.desk .lb-thumbs button { width: 66px; height: 66px; border-radius: 10px; }
+html.desk .lb-thumbs button.on { transform: translateX(4px); }
+
+/* 5. wishes: balloons and four wishes in a row */
+html.desk .sky-slot { width: min(92vw, 760px); min-height: 190px; }
+html.desk .big2027 { font-size: 150px; }
+html.desk .wish-grid { width: min(94vw, 860px); grid-template-columns: repeat(4, 1fr); gap: 12px; }
+html.desk .wish-grid li { min-height: 76px; font-size: 15px; padding: 12px 14px; }
+html.desk .sorted { font-size: 26px; }
+
+/* 6. letter: a wide sheet, set in two columns when it is long */
+html.desk .gift { width: min(94vw, 1080px); }
+html.desk .env { --ew: 230px; }
+html.desk .gift.reading .env { --ew: 84px; margin: calc(var(--ew) * .4 + 6px) 0 -16px; }
+/* once the letter is open, the heading folds away so the whole letter fits on a short screen */
+html.desk #scene-letter .eyebrow, html.desk #scene-letter .h2 { max-height: 90px; transition: max-height .8s var(--ease), opacity .6s, margin .8s var(--ease); }
+html.desk #scene-letter.is-reading .eyebrow, html.desk #scene-letter.is-reading .h2 { max-height: 0; opacity: 0; margin-top: 0; margin-bottom: 0; overflow: hidden; }
+html.desk .gift.reading .paper { max-height: 700px; padding: 26px 52px 20px; font-size: 16.5px; line-height: 1.5; overflow-y: auto; overflow-x: hidden; }
+html.desk .paper p { margin-bottom: .6em; }
+html.desk .paper.long { column-count: 2; column-gap: 52px; }
+html.desk .paper.long .ln { break-inside: avoid; }
+html.desk .paper.long .signed { margin-top: .8em; }
+html.desk .paper .signed { font-size: 32px; }
+html.desk .gift.reading .mini .script { visibility: hidden; }
 
 </style>
 </head>
@@ -565,7 +621,7 @@ body[data-scene="finale"] .city-layer { opacity: 1; }
   <!-- 5. Four wishes -->
   <section class="scene" id="scene-wishes" data-scene="wishes" aria-label="Four wishes">
     <p class="script eyebrow">pop them, one by one</p>
-    <h2 class="h2" tabindex="-1">Four wishes<br>for your 2027</h2>
+    <h2 class="h2" tabindex="-1">Four wishes<br> for your 2027</h2>
     <div class="sky-slot">
       <div class="balloons" id="balloons"></div>
       <div class="big2027 gold-text" id="big2027" aria-hidden="true">2027</div>
@@ -770,6 +826,66 @@ body[data-scene="finale"] .city-layer { opacity: 1; }
 
 </script>
 <script>
+/* Fits the page to the window.
+   Phones keep the plain column. Tablets get it drawn 20% larger. Wide windows (laptops, desktops, iPad landscape)
+   get the "desk" layout (html.desk) and everything is scaled with the window, so it never looks tiny on a big
+   screen and never gets cut off on a short one.
+   --z on <html> is the base scale. The short, fixed scenes (invite, countdown, midnight, wishes) are drawn
+   larger still: each one is measured and scaled as big as fits. NY.zoom() gives the scale of the scene on show. */
+(function () {
+  const NY = window.NY;
+  const root = document.documentElement;
+  const REF_H = 840;            // the tallest desk scene (photo calendar, open letter) is designed to fit this many css px
+  const GROW = { invite: 1.5, countdown: 1.7, midnight: 1.6, wishes: 1.5 }; // biggest scale each short scene may use
+  const RESERVE = { wishes: 92 };  // room for a button that only appears later, in design px
+  let z = 1;
+  const zs = {};
+
+  function fit() {
+    const w = window.innerWidth, h = window.innerHeight;
+    const desk = w >= 900 && w / h >= 1.2 && h >= 440;
+    z = 1;
+    if (desk) z = Math.min(Math.max(h / REF_H, 0.66), 1.8);
+    else if (w >= 700 && h >= 820) z = 1.2;
+    root.classList.toggle('desk', desk);
+    root.style.setProperty('--z', z.toFixed(3));
+
+    document.querySelectorAll('.scene').forEach((sc) => {
+      const id = sc.dataset.scene;
+      let s = z;
+      if (desk && GROW[id]) {
+        sc.style.setProperty('--z', '1');                       // measure at scale 1
+        const r = document.createRange();
+        r.selectNodeContents(sc);
+        const b = r.getBoundingClientRect();
+        if (b.height > 0) {
+          const byH = (h - 112) / (b.height + (RESERVE[id] || 0)); // leave room for the toolbar and the progress pill
+          const byW = (w - 80) / Math.max(b.width, 1);
+          s = Math.max(z, Math.min(GROW[id], byH, byW));
+        }
+        // check the real thing and shrink until nothing is cut off
+        for (let i = 0; i < 4 && s > z; i++) {
+          sc.style.setProperty('--z', s.toFixed(3));
+          const over = sc.scrollHeight - (sc.clientHeight + (RESERVE[id] || 0));
+          if (over <= 0) break;
+          s = Math.max(z, s * sc.clientHeight / (sc.clientHeight + over) * 0.985);
+        }
+      }
+      zs[id] = s;
+      if (s === z) sc.style.removeProperty('--z'); else sc.style.setProperty('--z', s.toFixed(3));
+    });
+  }
+
+  NY.zoom = () => zs[document.body.dataset.scene] || z;
+  NY.refit = fit;
+  fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+})();
+
+</script>
+<script>
 /* The six calendar photos, embedded as base64 so the whole site stays one self-contained page.
    They are turned into short blob: URLs once at start-up, so the markup that uses them stays small. */
 (function () {
@@ -861,6 +977,7 @@ body[data-scene="finale"] .city-layer { opacity: 1; }
       NY.splitLetters($('#chL1'), 'Cheers to');
       if (NY.letter && NY.letter.render) NY.letter.render();
       if (NY.finale && NY.finale.renderGreeting) NY.finale.renderGreeting();
+      if (NY.refit) NY.refit();
     },
 
     save(next) {
@@ -1645,9 +1762,10 @@ body[data-scene="finale"] .city-layer { opacity: 1; }
   window.addEventListener('pointermove', (e) => {
     if (!drag) return;
     drag.dx = e.clientX - drag.x;
+    const k = 1 / (NY.zoom ? NY.zoom() : 1); // the page is drawn zoomed, so convert screen px to page px
     if (Math.abs(drag.dx) > 8) {
       drag.el.classList.add('dragging');
-      drag.el.style.transform = `translateX(${drag.dx}px) rotate(${drag.dx / 20}deg)`;
+      drag.el.style.transform = `translateX(${drag.dx * k}px) rotate(${drag.dx / 20}deg)`;
     }
   });
   const release = () => {
@@ -1829,6 +1947,7 @@ body[data-scene="finale"] .city-layer { opacity: 1; }
   const NY = window.NY;
   const { $, esc } = NY;
 
+  const scene = $('#scene-letter');
   const gift = $('#gift'), paper = $('#paper'), eyebrow = $('#letterEyebrow');
   const ribbonBtn = $('#ribbonBtn'), lastBtn = $('#lastBtn');
   let state = 'closed';
@@ -1845,6 +1964,7 @@ body[data-scene="finale"] .city-layer { opacity: 1; }
       NY.letter.lines = n;
       NY.letter.step = n > 6 ? 0.3 : 0.5; // a long letter reveals faster
       paper.style.setProperty('--step', `${NY.letter.step}s`);
+      paper.classList.toggle('long', n > 5);
       paper.innerHTML = ps.map((p, i) => {
         const cls = i === 0 ? 'hello' : i === n - 1 && n > 2 ? 'signed' : '';
         return `<p class="ln ${cls}" style="--i:${i}">${esc(p).replace(/\n/g, '<br>')}</p>`;
@@ -1863,7 +1983,7 @@ body[data-scene="finale"] .city-layer { opacity: 1; }
     gift.classList.add('untied');
     later(() => (eyebrow.textContent = eyebrowText()), 500);
     later(() => { gift.classList.add('open'); NY.audio.sparkle(); }, 900);
-    later(() => { gift.classList.add('reading'); NY.audio.whoosh(); state = 'open'; }, 1900);
+    later(() => { gift.classList.add('reading'); scene.classList.add('is-reading'); NY.audio.whoosh(); state = 'open'; }, 1900);
     later(() => (lastBtn.hidden = false), 2800 + NY.letter.lines * NY.letter.step * 1000 + 500);
   });
 
@@ -1873,6 +1993,7 @@ body[data-scene="finale"] .city-layer { opacity: 1; }
       timers = [];
       state = 'closed';
       gift.classList.remove('untied', 'open', 'reading');
+      scene.classList.remove('is-reading');
       ribbonBtn.hidden = false;
       lastBtn.hidden = true;
       eyebrow.textContent = 'tied up with streamers';
